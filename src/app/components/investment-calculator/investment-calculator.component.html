@@ -1,0 +1,73 @@
+<div class="calculator-container">
+  <div class="calculator-header">
+    <h2>Calculadora de Inversiones</h2>
+    <p>Define tu capital y perfil de riesgo para obtener una asignación personalizada</p>
+  </div>
+
+  <div class="form-section">
+    <div class="form-group">
+      <label for="capital">Capital a Invertir (Anual)</label>
+      <div class="input-wrapper">
+        <span class="currency-symbol">€</span>
+        <input 
+          type="number" 
+          id="capital" 
+          [(ngModel)]="capital"
+          (input)="mostrarError = false"
+          min="0"
+          step="100"
+          placeholder="Ej: 12000"
+        >
+      </div>
+      <span class="input-hint">Cantidad que planeas invertir cada año</span>
+      @if (mostrarError) {
+        <span class="error-message">Por favor, introduce un capital válido mayor a 0</span>
+      }
+    </div>
+
+    <div class="form-group">
+      <label>Perfil de Riesgo</label>
+      <div class="profile-selector">
+        @for (p of perfiles; track p.value) {
+          <button 
+            type="button"
+            class="profile-option"
+            [class.active]="perfil === p.value"
+            (click)="seleccionarPerfil(p.value)"
+          >
+            <span class="profile-icon">{{ p.icon }}</span>
+            <span class="profile-label">{{ p.label }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Tipo de Inversión</label>
+      <div class="type-selector">
+        @for (t of tiposInversion; track t.value) {
+          <button 
+            type="button"
+            class="type-option"
+            [class.active]="tipoInversion === t.value"
+            (click)="tipoInversion = t.value"
+          >
+            {{ t.label }}
+          </button>
+        }
+      </div>
+      <span class="input-hint">Elige entre ETFs cotizados o Fondos Indexados de gestión pasiva</span>
+    </div>
+  </div>
+
+  <button class="calculate-btn" (click)="calcular()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="4" y="2" width="16" height="20" rx="2"/>
+      <line x1="8" y1="6" x2="16" y2="6"/>
+      <line x1="8" y1="10" x2="16" y2="10"/>
+      <line x1="8" y1="14" x2="12" y2="14"/>
+      <line x1="8" y1="18" x2="12" y2="18"/>
+    </svg>
+    Calcular Asignación
+  </button>
+</div>

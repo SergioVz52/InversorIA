@@ -1,0 +1,102 @@
+<div class="app-container">
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="20" r="18" stroke="url(#logoGradient)" stroke-width="3"/>
+          <path d="M20 8 L20 20 L30 20" stroke="url(#logoGradient)" stroke-width="3" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="logoGradient" x1="0" y1="0" x2="40" y2="40">
+              <stop offset="0%" stop-color="#6366f1"/>
+              <stop offset="100%" stop-color="#8b5cf6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="logo-text">Inversor<span class="logo-ia">IA</span></span>
+      </div>
+      <nav class="nav">
+        <a href="#calculadora">Calculadora</a>
+        <a href="#resultados">Resultados</a>
+        <a href="#acerca">Acerca</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <section class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-content">
+        <h1>Calculadora de Inversiones<br><span class="highlight">Inteligente</span></h1>
+        <p>Optimiza tu cartera de inversiones según tu perfil de riesgo con nuestra herramienta de última generación</p>
+        <a href="#calculadora" class="hero-btn">
+          Comenzar Ahora
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <polyline points="19 12 12 19 5 12"></polyline>
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <section id="calculadora" class="calculator-section">
+      <app-investment-calculator (resultadoCalculado)="onResultadoCalculado($event)"></app-investment-calculator>
+    </section>
+
+    @if (resultado) {
+      <section id="results" class="results-section">
+        <app-results-display [resultado]="resultado"></app-results-display>
+      </section>
+    }
+
+    <section class="features-section">
+      <h2>Por qué elegir InversorIA</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3>Análisis Profesional</h3>
+          <p>Algoritmos basados en estrategias probadas de inversores profesionales</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎯</div>
+          <h3>Personalización Total</h3>
+          <p>Adaptamos las recomendaciones a tu perfil de riesgo específico</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <h3>100% Seguro</h3>
+          <p>Tus datos nunca se almacenan. Todo el cálculo es local y privado</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <div class="info-card">
+        <h3>¿Qué son los ETFs?</h3>
+        <p>Los Fondos Cotizados (ETFs) son instrumentos que permiten invertir en un conjunto diversificado de activos con una sola compra, ofreciendo exposición amplia al mercado con comisiones reducidas.</p>
+      </div>
+      <div class="info-card">
+        <h3>Fondos Indexados</h3>
+        <p>Los fondos indexados replican un índice bursátil específico, como el S&P 500. Son ideales para inversores que buscan rendimientos del mercado sin necesidad de selección activa de valores.</p>
+      </div>
+      <div class="info-card">
+        <h3>Criptomonedas</h3>
+        <p>Activos digitales descentralizados que ofrecen alto potencial de crecimiento pero con mayor volatilidad. Solo recomendada para inversores con perfil de riesgo agresivo.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <span class="logo-text">Inversor<span class="logo-ia">IA</span></span>
+        <p>Herramienta educativa para planificación financiera</p>
+      </div>
+      <div class="footer-links">
+        <p>Este sitio es solo para fines educativos. No constituye asesoramiento financiero.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 InversorIA. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+</div>

@@ -1,0 +1,180 @@
+<div class="results-container" @fadeIn>
+  <div class="results-header">
+    <div class="header-content">
+      <h3>Tu Estrategia de Inversión</h3>
+      <div class="capital-display">
+        <div class="capital-item">
+          <span class="capital-label">Anual</span>
+          <span class="capital-value">{{ formatearNumero(resultado.capitalAnual) }}</span>
+        </div>
+        <div class="capital-divider"></div>
+        <div class="capital-item">
+          <span class="capital-label">Mensual</span>
+          <span class="capital-value highlight">{{ formatearNumero(resultado.capitalMensual) }}</span>
+        </div>
+      </div>
+      <span class="profile-badge">{{ nombrePerfil }}</span>
+    </div>
+    <p class="profile-description">{{ descripcionPerfil }}</p>
+  </div>
+
+  <div class="results-content">
+    <div class="chart-section">
+      <div class="donut-chart-container">
+        <div class="donut-chart">
+          <svg viewBox="0 0 200 200" class="chart-svg">
+            <defs>
+              <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.15"/>
+              </filter>
+            </defs>
+            @for (asignacion of resultado.asignaciones; track asignacion.tipo; let i = $index) {
+              <circle
+                cx="100"
+                cy="100"
+                r="80"
+                fill="none"
+                [attr.stroke]="asignacion.color"
+                stroke-width="28"
+                [attr.stroke-dasharray]="(asignacion.porcentaje * 5.02) + ' 502'"
+                [attr.stroke-dashoffset]="getAngulo(asignacion, i) * 4.4 - 125"
+                class="chart-segment"
+                filter="url(#shadow)"
+              />
+            }
+            <circle cx="100" cy="100" r="52" fill="url(#bgGradient)"/>
+            <defs>
+              <radialGradient id="bgGradient" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="100%" stop-color="#f8fafc"/>
+              </radialGradient>
+            </defs>
+          </svg>
+          <div class="chart-center">
+            <span class="chart-label">Inversión Total</span>
+            <span class="chart-value">{{ formatearNumero(resultado.capitalAnual) }}</span>
+            <span class="chart-sublabel">anual</span>
+          </div>
+        </div>
+        <div class="chart-legend">
+          @for (asignacion of resultado.asignaciones; track asignacion.tipo) {
+            <div class="legend-item">
+              <span class="legend-color" [style.background]="asignacion.color"></span>
+              <span class="legend-label">{{ asignacion.tipo }}</span>
+              <span class="legend-percentage">{{ asignacion.porcentaje }}%</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="allocations-section">
+      @for (asignacion of resultado.asignaciones; track asignacion.tipo) {
+        <div class="allocation-card" [style.--accent-color]="asignacion.color">
+          <div class="allocation-header">
+            <div class="allocation-badge" [style.background]="asignacion.color"></div>
+            <h4>{{ asignacion.tipo }}</h4>
+            <span class="allocation-percentage">{{ asignacion.porcentaje }}%</span>
+            <button class="section-refresh-btn" (click)="recargarSeccion(asignacion.tipo)" title="Ver otras opciones">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 4v6h-6"/>
+                <path d="M1 20v-6h6"/>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+              </svg>
+            </button>
+          </div>
+          <div class="allocation-amounts">
+            <div class="amount-row">
+              <span class="amount-label">Anual:</span>
+              <span class="amount-value">{{ formatearNumero(asignacion.cantidadAnual) }}</span>
+            </div>
+            <div class="amount-row">
+              <span class="amount-label">Mensual:</span>
+              <span class="amount-value highlight">{{ formatearNumero(asignacion.cantidadMensual) }}</span>
+            </div>
+          </div>
+          <p class="allocation-description">{{ asignacion.descripcion }}</p>
+          
+          <button class="toggle-productos-btn" (click)="toggleExpand(asignacion.tipo)">
+            <span>Ver {{ asignacion.productos.length }} Mejores Productos</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" [class.rotated]="isExpanded(asignacion.tipo)">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          
+          @if (isExpanded(asignacion.tipo)) {
+            <div class="productos-section">
+              @for (producto of asignacion.productos; track producto.nombre) {
+                <div class="producto-card">
+                  <div class="producto-header">
+                    <span class="producto-badge" [style.background]="asignacion.color">{{ producto.tipo }}</span>
+                    <span class="producto-nombre">{{ producto.nombre }}</span>
+                    @if (producto.cambio24h !== undefined) {
+                      <span class="producto-cambio" [class.positivo]="producto.cambio24h >= 0" [class.negativo]="producto.cambio24h < 0">
+                        {{ producto.cambio24h >= 0 ? '+' : '' }}{{ producto.cambio24h.toFixed(2) }}%
+                      </span>
+                    } @else {
+                      <span class="producto-rentabilidad" [class.alta]="producto.rentabilidadAnual >= 10" [class.media]="producto.rentabilidadAnual >= 5 && producto.rentabilidadAnual < 10" [class.baja]="producto.rentabilidadAnual < 5">
+                        +{{ producto.rentabilidadAnual.toFixed(1) }}%
+                      </span>
+                    }
+                  </div>
+                  @if (producto.precioActual) {
+                    <div class="producto-precio">
+                      <span class="precio-label">Precio:</span>
+                      <span class="precio-value">${{ producto.precioActual.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</span>
+                    </div>
+                  }
+                  @if (producto.isin) {
+                    <div class="producto-isin">
+                      <span class="isin-label">ISIN:</span>
+                      <span class="isin-value">{{ producto.isin }}</span>
+                      <button class="copy-btn" (click)="copiarISIN(producto.isin)" title="Copiar ISIN">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                      </button>
+                    </div>
+                  }
+                  <p class="producto-desc">{{ producto.descripcion }}</p>
+                  @if (producto.fuente) {
+                    <span class="producto-fuente">Fuente: {{ producto.fuente }}</span>
+                  }
+                </div>
+              }
+            </div>
+          }
+          
+          <div class="allocation-bar">
+            <div class="allocation-fill" [style.width.%]="asignacion.porcentaje" [style.background]="asignacion.color"></div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="recommendations-section">
+    <h4>Recomendaciones para tu Perfil</h4>
+    <ul class="recommendations-list">
+      @for (rec of recomendacionesList; track rec) {
+        <li>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+          {{ rec }}
+        </li>
+      }
+    </ul>
+  </div>
+
+  <div class="disclaimer">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="12" y1="16" x2="12" y2="12"/>
+      <line x1="12" y1="8" x2="12.01" y2="8"/>
+    </svg>
+    <span>Esta calculadora es solo para fines educativos. Los productos mostrados son ejemplos populares pero no constituyen asesoramiento financiero. Consulta con un asesor antes de invertir.</span>
+  </div>
+</div>
